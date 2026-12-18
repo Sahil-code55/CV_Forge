@@ -2,6 +2,7 @@
 //  const express from "express"; or
 const {Router} = require("express");
 const authController = require("../controllers/auth.controller");
+const authUserMiddleware = require("../Middleware/auth.middleware");
 
 const authRouter = Router();
 
@@ -18,6 +19,20 @@ authRouter.post("/register",authController.registerUserController);
  * @access Public
  */
 authRouter.post("/login",authController.loginUserController);
+
+/**
+ * @route POST /api/auth/logout
+ * @desc clear the token from the cookie and add it to the blacklist
+ * @access Public
+ */
+authRouter.post("/logout",authController.logoutUserController);
+
+/**
+ * @route GET /api/auth/get-me
+ * @desc Get the current logged-in user's information
+ * @access Private
+ */
+authRouter.get("/get-me",authUserMiddleware,authController.getMeController);
 
 
 module.exports = authRouter;

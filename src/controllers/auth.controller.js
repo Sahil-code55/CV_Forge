@@ -1,8 +1,11 @@
 const userModel = require("../models/user.model")
+bcrypt = require("bcrypt");
+const jwt = require("jsonwebtoken");
+const tokenBlacklistModel = require("./blacklist.model");
 
 /**
  * @name registerUserController
-   * @description Register a new user, expects username, email, and password in the request body.
+ * @description Register a new user, expects username, email, and      password in the request body.
  * @route POST /api/auth/register
  * @access Public
  */
@@ -25,7 +28,7 @@ async function registerUserController(req,res){
 
     const hash = await bcrypt.hash(password,10);
 
-    const newUser = new userModel({
+    const newUser = await userModel.create({
         username,
         email,
         password:hash
@@ -49,7 +52,12 @@ async function registerUserController(req,res){
     })
 
 }
-
+/**
+ * @name loginUserController
+ * @description Login a user, expects email and password in the request body.
+ * @route POST /api/auth/login
+ * @access Public
+ */
 async function loginUserController(req,res){
 
     const {email , password} = req.body;
@@ -64,7 +72,7 @@ async function loginUserController(req,res){
 
     if(!user){
     return res.status(400).json({
-        message:"User not found with this email"
+        message:"Invalid email or password"
     })
     }
     const isPasswordValid = await bcrypt.compare(password, user.password);
@@ -92,5 +100,51 @@ async function loginUserController(req,res){
     });
 
 }
+/**
+ * @name logoutUserController
+ * @description Logout a user, clears the token from the cookie and adds it to the blacklist.       
+ * @route POST /api/auth/logout
+ * @access Public
+    */
 
-module.exports = {registerUserController, loginUserController};
+async function logoutUserController(req,res){
+//taking the token from the cookie
+ const token = req.cookies.token;
+
+ if(token){
+    //adding the token to the blacklist
+    await tokenBlacklistModel.create({token});
+    //clearing the cookie
+    res.clearCookie("token");
+     
+    return res.status(200).json({
+        message:"User logged out successfully"
+    })
+ }
+}
+
+
+/**
+ * @name getMeController
+ * @description Get the current logged-in user's information, expects a valid token in the cookie.  
+ * @route GET /api/auth/get-me
+ * @access Private
+ */
+
+
+async function getMeController(req,res){
+ const user = await userModel.findById(req.user.id);
+
+ return res.status(200).json({
+    message:"User details fetched successfully",
+    user:{
+        id:user._id,
+        username:user.username,
+        email:user.email
+    }
+ })
+
+}
+
+module.exports = {registerUserController, loginUserController,logoutUserController,getMeController};
+  

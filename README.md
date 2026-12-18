@@ -21,3 +21,18 @@ Resume builder and checker · [View data flow](dataflow.md)
 |cookie-parser|`npm i cookie-parser`| Reads cookies from requests       |
 
 The last three packages are installed but unused so far.
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-----improvement by ourself -->
+Token blacklisting by redis  currently done by mongodb
